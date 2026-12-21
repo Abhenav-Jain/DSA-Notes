@@ -1,20 +1,23 @@
-# LC 1288 — Remove Covered Intervals
+# LeetCode 1288 — Remove Covered Intervals
+
+**Pattern:** Sorting + Greedy  
+**Difficulty:** Medium
+
+---
 
 ## 1. Problem Understanding
 
-Given an array of intervals, remove every interval that is completely covered by another interval.
+Given an array of intervals, remove all intervals that are completely covered by another interval.
 
-An interval `[a, b]` is covered by `[c, d]` if:
+An interval `[a, b]` is covered by `[c, d]` when:
 
-\[
-c \leq a \quad \text{and} \quad b \leq d
-\]
+**c <= a AND b <= d**
 
 In simple words, the covering interval must start before (or at) the current interval and end after (or at) it.
 
 **Goal:** Return the number of intervals remaining after removing all covered intervals.
 
-Example:
+### Example
 
 ```text
 Input:
@@ -24,23 +27,21 @@ Output:
 2
 ```
 
-`[1,4]` is covered by `[2,8]`? No, because `[2,8]` starts after `1`.
+`[3,6]` is covered by `[2,8]`, so we remove it.
 
-`[3,6]` is covered by `[2,8]`.
-
-Therefore, remove `[3,6]`. Two intervals remain.
+The remaining intervals are `[1,4]` and `[2,8]`.
 
 ---
 
 ## 2. Core Greedy Intuition
 
-The main challenge is identifying whether an interval is covered efficiently.
+The brute-force approach would compare every interval with every other interval, taking O(n²) time.
 
-Instead of comparing every interval with every other interval (O(n²)), we can use **sorting + greedy scanning**.
+We can optimize this using **Sorting + Greedy**.
 
-### Step 1: Sort the intervals intelligently
+### Step 1: Sort the intervals
 
-Sort using two conditions:
+Use two sorting conditions:
 
 1. Start point in ascending order.
 2. If start points are equal, end point in descending order.
@@ -55,7 +56,7 @@ After sorting:
 [[1,4], [1,3], [2,8], [3,6]]
 ```
 
-Why descending order for equal starts?
+**Why descending order for equal starting points?**
 
 Consider:
 
@@ -64,38 +65,34 @@ Consider:
 [1,3]
 ```
 
-`[1,5]` covers `[1,3]`.
+`[1,5]` completely covers `[1,3]`.
 
-If we sort the ending points in descending order, the larger interval comes first. Therefore, we can identify the covered interval immediately.
+By placing the larger interval first, we can identify the smaller interval as covered immediately.
 
-**This sorting strategy is the heart of the problem.**
+This tie-breaking rule is the most important part of the sorting strategy.
 
 ### Step 2: Maintain the maximum ending point
 
-After sorting, start points are already in ascending order.
+After sorting, starting points are already in ascending order.
 
-Maintain:
+Maintain one variable:
 
-```text
-max_end = ending point of the largest interval encountered so far
-```
+`max_end` = Maximum ending point encountered so far.
 
 For every new interval:
 
-- If `curr_end <= max_end`, it is covered by an earlier interval.
+- If `curr_end <= max_end`, the current interval is covered.
 - If `curr_end > max_end`, it is not covered. Count it and update `max_end`.
 
-Why is checking only the ending point sufficient?
+**Why is checking only the ending point sufficient?**
 
-Because after sorting:
+Because sorting guarantees:
 
-\[
-curr\_start \geq previous\_start
-\]
+`curr_start >= previous_start`
 
-So the starting-point condition for coverage is automatically satisfied.
+Therefore, the starting-point condition for coverage is automatically satisfied.
 
-Therefore, only the ending point needs to be checked.
+We only need to check the ending point!
 
 ---
 
@@ -116,11 +113,11 @@ After sorting:
 | Current interval | max_end | Decision |
 |---|---:|---|
 | [1,4] | 4 | Keep — first interval |
-| [2,8] | 4 | Keep — 8 > 4, update max_end = 8 |
+| [2,8] | 4 | Keep — update max_end to 8 |
 | [2,5] | 8 | Remove — 5 <= 8 |
 | [3,6] | 8 | Remove — 6 <= 8 |
 
-Final:
+**Final Result:**
 
 ```text
 Remaining intervals = 2
@@ -133,6 +130,8 @@ Notice that `[2,8]` covers both `[2,5]` and `[3,6]`.
 
 ## 4. C++ Implementation
 
+### Your Implementation
+
 ```cpp
 class Solution {
 public:
@@ -141,7 +140,6 @@ public:
 
         if(n == 0) return 0;
 
-        // Start ascending, end descending
         auto cmp = [](const vector<int>& a, const vector<int>& b) {
             if(a[0] == b[0]) {
                 return a[1] > b[1];
@@ -153,19 +151,15 @@ public:
 
         int start = intervals[0][0];
         int end = intervals[0][1];
-
         int cnt = 0;
 
         for(int i = 1; i < n; i++) {
 
             if(intervals[i][0] >= start &&
                intervals[i][1] <= end) {
-
-                // Current interval is covered
                 cnt++;
             }
             else {
-                // Current interval is not covered
                 start = intervals[i][0];
                 end = intervals[i][1];
             }
@@ -176,11 +170,7 @@ public:
 };
 ```
 
-### Cleaner C++ Implementation
-
-The `start` variable is unnecessary because sorting guarantees that current starts are non-decreasing.
-
-We only need to track the maximum ending point.
+### Optimized and Cleaner C++ Implementation
 
 ```cpp
 class Solution {
@@ -214,6 +204,8 @@ public:
 };
 ```
 
+**Optimization:** We don't need to maintain `start`. Sorting already guarantees that current starting points are greater than or equal to previous starting points.
+
 ---
 
 ## 5. Python Implementation
@@ -244,7 +236,7 @@ class Solution:
         return n - cnt
 ```
 
-### Cleaner Python Implementation
+### Optimized and Cleaner Python Implementation
 
 ```python
 class Solution:
@@ -278,19 +270,11 @@ intervals.sort(key=lambda x: (x[0], -x[1]))
 
 Python sorts tuples lexicographically.
 
-For each interval `[start, end]`, the sorting key is:
+For every interval `[start, end]`, the sorting key is:
 
-```python
-(start, -end)
-```
+`(start, -end)`
 
 Example:
-
-```python
-[[1,3], [1,5], [2,8], [2,4]]
-```
-
-Sorting keys:
 
 ```text
 [1,3] -> (1,-3)
@@ -305,7 +289,7 @@ Sorted result:
 [[1,5], [1,3], [2,8], [2,4]]
 ```
 
-The negative sign makes larger ending points appear first when starting points are equal.
+The negative sign ensures that larger ending points appear first when starting points are equal.
 
 ---
 
@@ -315,62 +299,48 @@ We need to establish why checking only `max_end` is sufficient.
 
 **Observation 1: Starting points are sorted.**
 
-For every current interval:
+For every current interval, its starting point is greater than or equal to the starting point of every previously processed interval.
 
-\[
-curr\_start \geq previous\_start
-\]
-
-**Observation 2: Maximum ending point represents the strongest possible covering candidate.**
-
-Suppose the maximum ending point among previously processed intervals is `max_end`.
+**Observation 2: max_end stores the largest ending point encountered so far.**
 
 If:
 
-\[
-curr\_end \leq max\_end
-\]
+`curr_end <= max_end`
 
-Then an earlier interval exists with:
+Then an earlier interval exists whose:
 
-- Starting point less than or equal to the current starting point.
-- Ending point greater than or equal to the current ending point.
+- Starting point is less than or equal to the current starting point.
+- Ending point is greater than or equal to the current ending point.
 
-Therefore, the current interval is covered.
+Therefore, the current interval is completely covered.
 
-**Observation 3: If current ending point is greater than max_end, it cannot be covered by any previously processed interval.**
+**Observation 3: If curr_end > max_end, the current interval cannot be covered by any earlier interval.**
 
-\[
-curr\_end > max\_end
-\]
+Because `max_end` is already the largest ending point among all previously processed intervals, no earlier interval can contain the current interval.
 
-Since `max_end` is the largest ending point seen so far, no earlier interval can contain the current interval.
+Hence, we must count it and update `max_end`.
 
-Thus, it must be counted.
+The sorting order also handles equal starting points correctly because the larger interval appears first.
 
-By induction, the algorithm correctly counts every interval that is not covered by an earlier interval.
-
-The sorting order also handles equal starting points correctly because the larger interval is processed first.
-
-Hence, the greedy algorithm is correct.
+Therefore, the greedy algorithm correctly counts all intervals that are not covered.
 
 ---
 
-## 7. Edge Cases
+## 7. Important Edge Cases
 
-| Input | Expected output | Reason |
+| Input | Output | Explanation |
 |---|---:|---|
-| `[[1,4], [2,3]]` | 1 | Second is covered |
+| `[[1,4], [2,3]]` | 1 | Second interval is covered |
 | `[[1,3], [1,5]]` | 1 | Same start, larger end covers smaller |
-| `[[1,5], [2,5]]` | 1 | Same end, first covers second |
-| `[[1,2], [3,4]]` | 2 | No overlap |
-| `[[1,10], [2,3], [4,5]]` | 1 | First covers both |
-| `[[1,4], [2,8]]` | 2 | Neither covers the other |
-| `[]` | 0 | Empty input (defensive handling) |
+| `[[1,5], [2,5]]` | 1 | First interval covers second |
+| `[[1,2], [3,4]]` | 2 | No coverage |
+| `[[1,10], [2,3], [4,5]]` | 1 | First interval covers both |
+| `[[1,4], [2,8]]` | 2 | Neither interval covers the other |
+| `[]` | 0 | Empty input |
 
-Important: Overlapping intervals are NOT necessarily covered intervals.
+**Important:** Overlapping intervals are NOT necessarily covered intervals.
 
-For example:
+Example:
 
 ```text
 [1,5] and [3,8]
@@ -378,7 +348,7 @@ For example:
 
 They overlap, but neither completely contains the other.
 
-Both must remain.
+Both intervals must remain.
 
 ---
 
@@ -386,23 +356,23 @@ Both must remain.
 
 1. **Sorting both start and end in ascending order.**
 
-   Wrong tie-breaking can cause a smaller interval with the same start to appear before its covering interval.
+   This can place a smaller interval before its covering interval when starts are equal.
 
-2. **Using only overlap conditions.**
+2. **Confusing overlap with coverage.**
 
-   Overlap does not imply complete coverage.
+   Two intervals can overlap without one completely containing the other.
 
-3. **Updating max_end even when an interval is covered.**
+3. **Ignoring equal endpoints.**
 
-   A covered interval cannot increase the maximum ending point, so updating it is unnecessary.
+   Coverage includes equal boundaries. If `curr_end == max_end`, the current interval is covered.
 
-4. **Forgetting equal endpoints.**
+4. **Maintaining unnecessary variables.**
 
-   Coverage uses inclusive comparisons. If `curr_end == max_end`, the current interval is covered.
+   After sorting, tracking `start` is redundant. `max_end` alone is sufficient.
 
-5. **Using O(n²) nested comparisons unnecessarily.**
+5. **Using O(n²) nested comparisons.**
 
-   Sorting reduces the overall complexity to O(n log n).
+   Sorting followed by one greedy traversal achieves O(n log n).
 
 ---
 
@@ -414,25 +384,15 @@ Let `n` be the number of intervals.
 |---|---|
 | Sorting | O(n log n) |
 | Greedy traversal | O(n) |
-| Auxiliary variables | O(1) |
+| Greedy auxiliary space | O(1) |
 
-**Overall Time Complexity:**
+**Overall Time Complexity: O(n log n)**
 
-\[
-\boxed{O(n\log n)}
-\]
-
-**Auxiliary Space Complexity:**
-
-\[
-\boxed{O(\log n)\text{ typical for sorting stack}}
-\]
-
-The greedy scan itself uses O(1) extra space. Sorting may use implementation-dependent auxiliary memory.
+**Auxiliary Space Complexity: O(1) for the scan**, excluding sorting's implementation-dependent internal memory.
 
 ---
 
-## 10. Pattern Recognition — When Should You Think of This Approach?
+## 10. Pattern Recognition
 
 Whenever an interval problem asks you to:
 
@@ -443,25 +403,25 @@ Whenever an interval problem asks you to:
 
 Think:
 
-**Sort + Greedy + Track Maximum Ending Point**
+**SORT + GREEDY + MAXIMUM ENDING POINT**
 
-The crucial question is:
+The key question is:
 
-> After sorting, can one dimension be automatically satisfied, leaving only the other dimension to track?
+Can sorting make one dimension automatically satisfied, leaving only the other dimension to track?
 
-In this problem, sorting handles the starting points, and greedy tracking handles the ending points.
+In LC 1288, sorting handles starting points, and greedy tracking handles ending points.
 
 ---
 
 ## 11. Connection With Other Interval Problems
 
-| Problem | Greedy strategy |
+| Problem | Greedy Strategy |
 |---|---|
-| LC 435 — Non-overlapping Intervals | Sort and maintain the smallest possible ending boundary |
+| LC 435 — Non-overlapping Intervals | Maintain the smallest possible ending boundary |
 | LC 452 — Minimum Number of Arrows | Maintain the intersection of overlapping intervals |
-| LC 1288 — Remove Covered Intervals | Sort and maintain maximum ending point |
+| LC 1288 — Remove Covered Intervals | Track the maximum ending point |
 
-All three belong to the interval greedy family, but their objectives and boundary conditions are different.
+All three belong to the Interval Greedy family, but their objectives and boundary conditions are different.
 
 ---
 
@@ -470,19 +430,19 @@ All three belong to the interval greedy family, but their objectives and boundar
 ```text
 LC 1288 — Remove Covered Intervals
 
-1. Sort by:
-   start ascending
-   end descending (when starts are equal)
+1. Sort:
+   Start ascending
+   End descending (when starts are equal)
 
 2. Initialize:
    max_end = first interval's end
    remaining = 1
 
-3. Traverse remaining intervals:
+3. Traverse:
 
    if curr_end <= max_end:
-       interval is covered
-       skip it
+       Interval is covered.
+       Skip it.
 
    else:
        remaining += 1
@@ -490,11 +450,11 @@ LC 1288 — Remove Covered Intervals
 
 4. Return remaining.
 
-Time: O(n log n)
-Scan: O(n)
+Time Complexity: O(n log n)
+Greedy Scan: O(n)
 Greedy Space: O(1)
 ```
 
-**One-line intuition:**
+**ONE-LINE INTUITION:**
 
 After sorting by start ascending and end descending, every interval whose ending point does not exceed the maximum ending point seen so far is covered by an earlier interval.
