@@ -122,9 +122,7 @@ Therefore:
 
 Let the non-zero character frequencies, sorted in descending order, be:
 
-$$
-f_1 \geq f_2 \geq \cdots \geq f_m
-$$
+$$f_1 \geq f_2 \geq \cdots \geq f_m$$
 
 Where:
 
@@ -136,37 +134,19 @@ Where:
 
 We want to retain the most frequent characters to maximize the total number of characters preserved.
 
-$$
-\boxed{
-\text{Maximum Retained}
-=
-\sum_{i=1}^{\min(k,m)} f_i
-}
-$$
+$$\text{Maximum Retained} = \sum_{i=1}^{\min(k, m)} f_i$$
 
 **Objective 2: Minimize Deletions**
 
 Since every character must either be retained or deleted, minimizing deletions is equivalent to maximizing retained frequency.
 
-$$
-\boxed{
-\text{Minimum Deletions}
-=
-\sum_{i=k+1}^{m} f_i
-}
-$$
+$$\text{Minimum Deletions} = \sum_{i=k+1}^{m} f_i$$
 
 This second formula applies when `k < m`. If `k >= m`, no deletion is needed.
 
 An equivalent expression is:
 
-$$
-\boxed{
-\text{Minimum Deletions}
-=
-n - \sum_{i=1}^{\min(k,m)} f_i
-}
-$$
+$$\text{Minimum Deletions} = n - \sum_{i=1}^{\min(k, m)} f_i$$
 
 Where `n` is the length of the original string.
 
@@ -333,17 +313,13 @@ We want to prove that keeping the `k` largest frequencies minimizes deletions.
 
 Let the non-zero frequencies, sorted in descending order, be:
 
-$$
-f_1 \geq f_2 \geq \cdots \geq f_m
-$$
+$$f_1 \geq f_2 \geq \cdots \geq f_m$$
 
 Suppose we choose any `k` character types to retain.
 
 If our selection keeps a frequency `f_j` but excludes a larger frequency `f_i`, where:
 
-$$
-f_i > f_j
-$$
+$$f_i > f_j$$
 
 We can replace `f_j` with `f_i`. This increases the number of retained characters and therefore decreases the number of deletions.
 
@@ -351,9 +327,7 @@ Repeating this exchange whenever possible results in a selection containing the 
 
 Thus, the maximum number of retained characters is:
 
-$$
-\sum_{i=1}^{\min(k,m)} f_i
-$$
+$$\sum_{i=1}^{\min(k, m)} f_i$$
 
 Since the total number of characters is fixed, maximizing retained characters minimizes deleted characters.
 
@@ -377,21 +351,15 @@ Let:
 
 ### Total Time Complexity
 
-$$
-O(n + A \log A)
-$$
+$$O(n + A \log A)$$
 
 Since `A = 26` is constant:
 
-$$
-\boxed{O(n)}
-$$
+$$O(n)$$
 
 ### Auxiliary Space Complexity
 
-$$
-\boxed{O(A) = O(1)}
-$$
+$$O(A) = O(1)$$
 
 The frequency array always has 26 entries, regardless of the input length.
 
@@ -550,15 +518,7 @@ Maximize retained frequency, which is equivalent to minimizing deleted frequency
 
 Remember the solution through this equation:
 
-$$
-\boxed{
-\text{Minimum Deletions}
-=
-\text{Total Characters}
--
-\text{Sum of Top K Frequencies}
-}
-$$
+$$\text{Minimum Deletions} = \text{Total Characters} - \text{Sum of Top K Frequencies}$$
 
 ### The Four-Step Pattern
 
