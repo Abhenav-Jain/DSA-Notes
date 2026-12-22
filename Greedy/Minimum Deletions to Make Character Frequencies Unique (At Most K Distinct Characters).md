@@ -127,34 +127,54 @@ Therefore:
 
 Let the frequencies sorted in descending order be:
 
-\[
+$$
 f_1 \geq f_2 \geq \cdots \geq f_m
-\]
+$$
 
-Where `m` is the number of distinct characters.
+Where:
+- $m$ = Number of distinct characters.
+- $k$ = Maximum number of distinct characters allowed.
+- $f_i$ = Frequency of the $i^{th}$ character after sorting.
 
-We want to maximize the total frequency of the retained `k` characters:
+**Objective 1: Maximize Retained Frequency**
 
-\[
-\boxed{\max \sum_{i=1}^{\min(k,m)} f_i}
-\]
+We want to retain the most frequent characters to maximize the total number of characters preserved.
 
-Equivalently, we minimize the total frequency of the deleted characters:
-
-\[
+$$
 \boxed{
-\text{Deletions}
+\text{Maximum Retained Frequency}
+=
+\sum_{i=1}^{\min(k,m)} f_i
+}
+$$
+
+**Objective 2: Minimize Deletions**
+
+Since every character must either be retained or deleted, minimizing deletions is equivalent to maximizing retained frequency.
+
+$$
+\boxed{
+\text{Minimum Deletions}
 =
 \sum_{i=k+1}^{m} f_i
 }
-\]
+$$
 
-Here, if \(k \geq m\), the deletion count is zero.
+This formula applies when $k < m$. If $k \geq m$, no deletion is required.
 
-This is the mathematical foundation of our greedy solution.
+**Final Optimization Formula**
 
----
+$$
+\boxed{
+\text{Minimum Deletions}
+=
+\text{Total Frequency}
+-
+\text{Sum of Top K Frequencies}
+}
+$$
 
+**Core Greedy Principle:** Retain the $k$ characters having the highest frequencies and delete all occurrences of the remaining characters.
 ## 4. Sorting — Organizing the Frequencies
 
 After frequency counting, sort the array in descending order.
